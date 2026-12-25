@@ -1,0 +1,16 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe Binance futures API
+        run: |
+          for u in \
+            "https://fapi.binance.com/fapi/v1/ping" \
+            "https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=1h&limit=2" \
+            "https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=1h&limit=2"; do
+            code=$(curl -s -o /tmp/out.json -w "%{http_code}" --max-time 15 "$u")
+            echo ">>> $u -> HTTP $code"
+            head -c 200 /tmp/out.json; echo
+          done
